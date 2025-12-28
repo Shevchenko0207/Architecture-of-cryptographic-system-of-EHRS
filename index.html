@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архітектура криптографічної системи</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+        }
+
+        .architecture {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .layer {
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 6px solid #667eea;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .layer:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .layer.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-left-color: #ffd700;
+        }
+
+        .layer-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .layer-icon {
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+        }
+
+        .layer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .component {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .layer.active .component {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: #ffd700;
+        }
+
+        .component:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .component-title {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .component-icon {
+            font-size: 1.2em;
+        }
+
+        .component-detail {
+            font-size: 0.9em;
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        .flow-diagram {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f7fafc;
+            border-radius: 15px;
+            border: 2px dashed #cbd5e0;
+        }
+
+        .flow-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #2d3748;
+        }
+
+        .flow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .step-description {
+            color: #4a5568;
+            font-size: 0.9em;
+        }
+
+        .arrow {
+            text-align: center;
+            color: #667eea;
+            font-size: 1.5em;
+            margin: -10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .layer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔐 Архітектура криптографічної системи</h1>
+
+        <div class="architecture">
+            <div class="layer" onclick="toggleLayer(this)">
+                <div class="layer-title">
+                    <div class="layer-icon">👥</div>
+                    Рівень 1: Клієнтський рівень
+                </div>
+                <div class="layer-content">
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🌐</span>
+                            Веб-браузер + смарт-карта
+                        </div>
+                        <div class="component-detail">
+                            Автентифікація через PKI сертифікати на смарт-карті. TLS 1.3 з мінімум 3072-бітними RSA
+                            ключами.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">📱</span>
+                            Мобільний додаток
+                        </div>
+                        <div class="component-detail">
+                            TLS pinning, certificate transparency. Локальне зберігання з шифруванням Keychain/Keystore.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🖥️</span>
+                            Desktop додаток
+                        </div>
+                        <div class="component-detail">
+                            Windows/Linux клієнт з інтеграцією смарт-карт. Підтримка PKCS#11 для криптографічних
+                            токенів.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layer" onclick="toggleLayer(this)">
+                <div class="layer-title">
+                    <div class="layer-icon">🔒</div>
+                    Рівень 2: Безпека транспорту
+                </div>
+                <div class="layer-content">
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🛡️</span>
+                            TLS 1.3 Gateway
+                        </div>
+                        <div class="component-detail">
+                            Mutual TLS (mTLS) для критичних операцій. Cipher suites: TLS_AES_256_GCM_SHA384,
+                            TLS_CHACHA20_POLY1305_SHA256.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🔑</span>
+                            Certificate Authority
+                        </div>
+                        <div class="component-detail">
+                            Внутрішня PKI: Root CA (офлайн) → Intermediate CA (онлайн) → End-entity сертифікати.
+                            CRL/OCSP для перевірки.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🚪</span>
+                            API Gateway
+                        </div>
+                        <div class="component-detail">
+                            Kong Gateway з перевіркою JWT токенів. Rate limiting, IP whitelisting для HSM доступу.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layer" onclick="toggleLayer(this)">
+                <div class="layer-title">
+                    <div class="layer-icon">⚙️</div>
+                    Рівень 3: Прикладний рівень
+                </div>
+                <div class="layer-content">
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">📝</span>
+                            Crypto Service API
+                        </div>
+                        <div class="component-detail">
+                            REST API для криптографічних операцій: /sign, /verify, /encrypt, /decrypt. Аудит кожного
+                            запиту.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🔐</span>
+                            Key Management Service
+                        </div>
+                        <div class="component-detail">
+                            Управління життєвим циклом ключів: генерація, ротація, відкликання. Інтеграція з HSM через
+                            PKCS#11.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">✍️</span>
+                            Digital Signature Service
+                        </div>
+                        <div class="component-detail">
+                            RSA-PSS підписи медичних документів. Timestamp Service для доказу часу підпису (RFC 3161).
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">📊</span>
+                            Audit & Compliance
+                        </div>
+                        <div class="component-detail">
+                            Журналювання всіх криптографічних операцій. SIEM інтеграція для моніторингу аномалій.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layer" onclick="toggleLayer(this)">
+                <div class="layer-title">
+                    <div class="layer-icon">🏢</div>
+                    Рівень 4: HSM та криптографічні модулі
+                </div>
+                <div class="layer-content">
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🔒</span>
+                            Thales Luna HSM (Primary)
+                        </div>
+                        <div class="component-detail">
+                            FIPS 140-3 Level 2 сертифікований. Зберігання приватних ключів CA, лікарів. PCIe + Network
+                            HSM для відмовостійкості.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🔄</span>
+                            Thales Luna HSM (Backup)
+                        </div>
+                        <div class="component-detail">
+                            Резервний HSM в іншому ЦОД. Синхронізація ключів через захищений канал. Автоматичний
+                            failover.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">📦</span>
+                            Offline Backup HSM
+                        </div>
+                        <div class="component-detail">
+                            Повітряний проміжок (air-gapped). Зберігає Root CA ключ. Фізична безпека: сейф в банку.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">⚡</span>
+                            Software Crypto Module
+                        </div>
+                        <div class="component-detail">
+                            OpenSSL 3.0 FIPS module для некритичних операцій. Використовується для TLS, HMAC, хешування.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layer" onclick="toggleLayer(this)">
+                <div class="layer-title">
+                    <div class="layer-icon">💾</div>
+                    Рівень 5: Рівень даних
+                </div>
+                <div class="layer-content">
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🗄️</span>
+                            PostgreSQL з TDE
+                        </div>
+                        <div class="component-detail">
+                            Transparent Data Encryption. DEK шифруються через RSA-KEM. Column-level encryption для
+                            критичних полів.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">📁</span>
+                            MinIO S3 Storage
+                        </div>
+                        <div class="component-detail">
+                            Server-Side Encryption (SSE-C). Клієнт надає ключ шифрування. Гібридна схема: RSA-KEM +
+                            AES-256-GCM.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">🔍</span>
+                            Encrypted Search Index
+                        </div>
+                        <div class="component-detail">
+                            ElasticSearch з field-level encryption. Пошук по зашифрованих даних через токенізацію.
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">
+                            <span class="component-icon">💿</span>
+                            Backup System
+                        </div>
+                        <div class="component-detail">
+                            Зашифровані резервні копії. AES-256-GCM з ключами від HSM. Географічно розподілене
+                            зберігання.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flow-diagram">
+            <div class="flow-title">📋 Потік даних: Підпис медичного документа</div>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Автентифікація лікаря</div>
+                        <div class="step-description">Лікар вставляє смарт-карту, вводить PIN. Система перевіряє
+                            сертифікат через OCSP.</div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Підготовка документа</div>
+                        <div class="step-description">Документ серіалізується в канонічну форму (XML/JSON). Обчислюється
+                            SHA-256 хеш.</div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">Запит на підпис</div>
+                        <div class="step-description">Хеш надсилається до смарт-карти через PKCS#11 API. Карта виконує
+                            RSA-PSS підпис.</div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <div class="step-title">Створення підпису</div>
+                        <div class="step-description">Приватний ключ (в смарт-карті) підписує хеш. Підпис + timestamp +
+                            сертифікат лікаря.</div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <div class="step-title">Збереження підписаного документа</div>
+                        <div class="step-description">Документ + підпис зберігаються в БД. Аудит лог: хто, коли, який
+                            документ підписав.</div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">6</div>
+                    <div class="step-content">
+                        <div class="step-title">Перевірка підпису (пізніше)</div>
+                        <div class="step-description">Будь-хто може перевірити підпис публічним ключем з сертифіката.
+                            Перевірка timestamp і CRL.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flow-diagram" style="margin-top: 30px;">
+            <div class="flow-title">🔐 Потік даних: Шифрування медичного файлу</div>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Завантаження файлу</div>
+                        <div class="step-description">Лікар завантажує МРТ знімок (100 MB). Файл передається через TLS
+                            1.3.</div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Генерація DEK</div>
+                        <div class="step-description">Сервер генерує випадковий AES-256 ключ (DEK) для цього файлу.
+                        </div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">Шифрування файлу</div>
+                        <div class="step-description">AES-256-GCM шифрує файл з DEK. Associated Data: patient_id,
+                            study_id для цілісності.</div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <div class="step-title">Захист DEK через RSA-KEM</div>
+                        <div class="step-description">RSA-KEM.Encapsulate з публічним ключем лікаря → (C', KEK).
+                            AES-256-GCM(KEK, DEK) → Encrypted_DEK.</div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <div class="step-title">Збереження</div>
+                        <div class="step-description">Зашифрований файл → MinIO S3. Метадані (C', Encrypted_DEK, IV,
+                            Auth_Tag) → PostgreSQL.</div>
+                    </div>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="flow-step">
+                    <div class="step-number">6</div>
+                    <div class="step-content">
+                        <div class="step-title">Розшифрування (при доступі)</div>
+                        <div class="step-description">RSA-KEM.Decapsulate(C', приватний_ключ) → KEK.
+                            AES-GCM.Decrypt(KEK, Encrypted_DEK) → DEK. AES-GCM.Decrypt(DEK, файл) → МРТ знімок.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLayer(element) {
+            const layers = document.querySelectorAll('.layer');
+            layers.forEach(layer => {
+                if (layer === element) {
+                    layer.classList.toggle('active');
+                } else {
+                    layer.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
